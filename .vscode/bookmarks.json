@@ -1,0 +1,14 @@
+{
+	"files": [
+		{
+			"path": "src/views.zig",
+			"bookmarks": [
+				{
+					"line": 59,
+					"column": 35,
+					"label": "PPU 输出到view的入口"
+				}
+			]
+		}
+	]
+}

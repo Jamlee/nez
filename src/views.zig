@@ -56,6 +56,7 @@ pub const Screen = struct {
     /// Initialize the screen view.
     pub fn init(ppu: *PPU, allocator: Allocator) Self {
         const screen_img_data = rl.Image{
+            // ppu 渲染缓冲区作为数据源
             .data = &ppu.render_buffer,
             .width = PPU.ScreenWidth,
             .height = PPU.ScreenHeight,

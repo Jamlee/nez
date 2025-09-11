@@ -4,6 +4,8 @@ const Cart = @import("../cart.zig").Cart;
 const CPU = @import("../cpu.zig").CPU;
 const PPU = @import("../ppu/ppu.zig").PPU;
 
+// 1. CPU 访问卡带的 RAM 和 ROM 用到 Mapper。
+// 2. PPU 访问卡带 PatternTable 和 NameTable 用到 Mapper。访问自己的内存也用到
 /// The iNES format assigns mapper 0 to the NROM board,
 /// which is the most common board type.
 /// This was used by most early NES games.
@@ -49,6 +51,8 @@ pub const NROM = struct {
 
     /// Perform a read issued by the CPU
     fn nromRead(i_mapper: *Mapper, addr: u16) u8 {
+        // @fieldParentPtr 这是一个内置函数，用于从结构体字段的指针获取外层结构体的指针
+        // 返回值：包含该字段的外层结构体指针（这里是 *NROM）
         const self: *Self = @fieldParentPtr("mapper", i_mapper);
         const ptr = self.resolveAddr(addr);
         return ptr.*;
@@ -60,6 +64,11 @@ pub const NROM = struct {
         const ptr = self.resolveAddr(addr);
         ptr.* = value;
     }
+
+    // Mapper：实际是卡带上的专用芯片（如 NROM 是直连线路，MMC1 是独立芯片）
+    // CPU → 卡带Mapper → PPU
+    //             ↘
+    //             卡带ROM/RAM
 
     /// Read a byte from the cartridge's CHR ROM.
     fn ppuRead(i_mapper: *Mapper, addr: u16) u8 {
@@ -88,6 +97,7 @@ pub const NROM = struct {
         return .{
             .cart = cart,
             .ppu = ppu,
+            // 把当前函数的地址传给mapper，mapper会调用当前结构体的函数
             .mapper = Mapper.init(nromRead, nromWrite, ppuRead, ppuWrite),
             // If the cart has CHR RAM, use it. Otherwise, use CHR ROM.
             .chr = if (cart.has_chr_ram) cart.chr_ram else cart.chr_rom,

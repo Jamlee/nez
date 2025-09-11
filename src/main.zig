@@ -132,12 +132,13 @@ pub fn main() !void {
         rl.InitWindow(256 * 2, 240 * 2, "nez");
     }
 
-    rl.SetTargetFPS(200);
+    rl.SetTargetFPS(60);
     defer rl.CloseWindow();
 
     var emu = try NESConsole.fromROMFile(allocator, romPath);
     defer emu.deinit();
 
+    // 声音播放队列
     apu_samples_queue = &emu.audio_sample_queue;
 
     var debug_view = try DebugView.init(allocator, &emu);
@@ -164,19 +165,22 @@ pub fn main() !void {
 
     while (!rl.WindowShouldClose()) {
         const now: u64 = @intCast(std.time.milliTimestamp());
-        const dt: u64 = now - then;
         then = now;
 
         rl.BeginDrawing();
         defer rl.EndDrawing();
 
-        _ = try emu.update(dt);
+        // 执行1次模拟器，执行多个周期
+        _ = try emu.update();
+
+        // 读取手柄输入
         if (!emu.is_paused) readGamepad(emu.controller);
 
         if (rl.IsKeyPressed(rl.KEY_SPACE)) {
             emu.is_paused = !emu.is_paused;
         }
 
+        // 更新画面
         try screen.draw();
         if (isDebug) try debug_view.draw();
 

@@ -39,6 +39,7 @@ pub const Console = struct {
 
     /// Initialize an NES console from a ROM file.
     pub fn fromROMFile(allocator: Allocator, file_path: [*:0]const u8) !Self {
+        // 读取卡带，卡带有卡带头信息。它会告诉我们用哪个Mapper
         const cart = try allocator.create(Cart);
         cart.* = try Cart.loadFromFile(allocator, file_path);
 
@@ -93,6 +94,7 @@ pub const Console = struct {
         self.apu_sample_clock += 44100;
         if (self.apu_sample_clock >= 1789773) {
             self.apu_sample_clock -= 1789773;
+            // 写入 APU 的输入
             try self.audio_sample_queue.push(self.apu.out_volume);
         }
 
@@ -105,10 +107,10 @@ pub const Console = struct {
     // Update the console state.
     // `dt`: time elapsed since last call to update in ms.
     // Retrurns the number of CPU cycles executed.
-    pub fn update(self: *Self, dt: u64) !u64 {
+    pub fn update(self: *Self) !u64 {
         if (self.is_paused) return 0;
         const cpu_cycles: u64 = @intFromFloat(
-            std.math.floor(@as(f64, @floatFromInt(dt)) * cpu_cycles_per_ms),
+            std.math.floor(@as(f64, (1000 / 60) * cpu_cycles_per_ms)),
         );
         if (cpu_cycles < 1) return 0;
 

@@ -123,6 +123,10 @@ pub const Header = packed struct {
 pub const Cart = struct {
     pub const prg_ram_size = 1024 * 8; // 8KiB of PRG RAM.
     header: Header,
+    // prg_ram：CPU用易失性内存（存档/临时数据，断电丢失）
+    // prg_rom：存储游戏代码（如马里奥的指令，只读）
+    // chr_rom：固化图形数据（精灵/背景图案，不可修改）
+    // chr_ram：动态显存（少数游戏可运行时修改画面）
     prg_ram: [prg_ram_size]u8 = [_]u8{0} ** prg_ram_size,
     prg_rom: []u8,
     chr_rom: []u8,

@@ -823,6 +823,7 @@ pub const PPU = struct {
         return true;
     }
 
+    /// 不断循环调用。推动 PPU 运行。
     /// Excute a single clock cycle of the PPU.
     pub fn tick(self: *PPU) void {
         // increment cycle and scanline.
@@ -1059,6 +1060,7 @@ pub const PPU = struct {
         self.oam_addr = @addWithOverflow(self.oam_addr, 1)[0];
     }
 
+    /// BUS上的地址0x2000...0x3FFF。实际上只有8B, 其他是 mirror 。调用地址时进入到这个函数。
     /// Write a byte of data to the PPU registers.
     /// The address must be in range [0, 7].
     pub fn writeRegister(self: *Self, addr: u16, val: u8) void {
@@ -1086,6 +1088,15 @@ pub const PPU = struct {
         }
     }
 
+    /// BUS上的地址0x2000...0x3FFF。实际上只有8B, 其他是 mirror 。调用地址时进入到这个函数。
+    // 0x2000 PPUCTRL：控制基础参数（NMI使能、背景表选择等）
+    // 0x2001 PPUMASK：控制显示开关（显示背景/精灵、颜色增强等）
+    // 0x2002 PPUSTATUS：只读状态寄存器（VBlank标志、精灵溢出等）
+    // 0x2003 OAMADDR：设置精灵内存(OAM)的写入地址
+    // 0x2004 OAMDATA：读写精灵内存数据
+    // 0x2005 PPUSCROLL：设置背景滚动位置（需连续写入X/Y）
+    // 0x2006 PPUADDR：设置VRAM地址（先高字节后低字节）
+    // 0x2007 PPUDATA：读写VRAM数据（地址自动递增）
     /// Read a byte of data from one of the PPU registers.
     /// The address must be in range [0, 7].
     pub fn readRegister(self: *Self, addr: u16) u8 {

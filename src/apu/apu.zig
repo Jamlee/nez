@@ -250,6 +250,7 @@ const PulseGenerator = struct {
         self.allocator.destroy(self.timer);
     }
 
+    /// bus 写入的控制信息
     /// Write to register $4000 (for pulse 1) or $4004 (for pulse 2)
     pub inline fn writeControlReg(
         self: *PulseGenerator,
@@ -443,6 +444,7 @@ fn tickEnvelopes(self: *Self) void {
     self.pulse_2.envelope.tickByFrameCounter();
 }
 
+// 不断被调用。运行 apu
 pub fn tickByCpuClock(self: *Self) void {
     if (self.is_apu_tick) {
         self.pulse_1.tickByApuClock();
@@ -453,6 +455,8 @@ pub fn tickByCpuClock(self: *Self) void {
         self.tickFrameCounter();
         const pulse1: f32 = @floatFromInt(self.pulse_1.tickByFrameCounter());
         const pulse2: f32 = @floatFromInt(self.pulse_2.tickByFrameCounter());
+
+        // APU 的输出声音
         self.out_volume = mixVolume(pulse1, pulse2);
     }
 

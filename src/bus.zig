@@ -72,11 +72,11 @@ pub const NESBus = struct {
 
         return switch (addr) {
             0...0x1FFF => self.ram[addr % w_ram_size],
-            0x2000...0x3FFF => self.ppu.readRegister(addr),
+            0x2000...0x3FFF => self.ppu.readRegister(addr), // 共 8KB 空间（实际 PPU 只有 8 个寄存器，地址会镜像重复）
             0x4000...0x4015 => 0, // TODO
-            0x4016 => self.controller.read(),
+            0x4016 => self.controller.read(), // 读取手柄的操作
             0x4017...0x401F => 0, // TODO
-            else => self.mapper.read(addr),
+            else => self.mapper.read(addr), // 卡带内存映射
         };
     }
 
@@ -116,10 +116,10 @@ pub const NESBus = struct {
             0x4013 => {},
             0x4014 => self.ppu.writeOAMDMA(val),
             0x4015 => {},
-            0x4016 => self.controller.write(val),
+            0x4016 => self.controller.write(val), // 游戏手柄控制
             0x4017 => self.apu.writeFrameCounter(val),
             0x4018...0x401F => {}, // TODO
-            else => self.mapper.write(addr, val),
+            else => self.mapper.write(addr, val), // 卡带内存映射
         }
     }
 
@@ -128,6 +128,7 @@ pub const NESBus = struct {
         const kind = cart.header.getMapper();
         switch (kind) {
             .nrom => {
+                std.debug.print("mapper: nrom, kind: {}\n", .{kind});
                 var nrom = try allocator.create(NROM);
                 nrom.* = NROM.init(cart, ppu);
                 return &nrom.mapper;
@@ -159,6 +160,7 @@ pub const NESBus = struct {
                 .readFn = busRead,
                 .writeFn = busWrite,
             },
+            // bus 初始化时，读取卡带内容，选择用哪个 mapper
             .mapper = try createMapper(allocator, cart, ppu),
             .controller = controller,
         };

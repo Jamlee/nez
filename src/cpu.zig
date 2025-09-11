@@ -82,6 +82,13 @@ pub const CPU = struct {
     // before executing the next instruction.
     cycles_to_wait: u16 = 0,
 
+    // CPU 的寄存器。不是通过内存地址访问。而是指令里有例如 LDA 中的 A。
+    // 累加器A：核心运算寄存器，存储操作结果（如LDA #$42加载数值）
+    // X/Y寄存器：X用于循环计数，Y用于间接寻址偏移（如LDX #$10初始化）
+    // 程序计数器PC：16位地址指针，自动跟踪下条指令位置（JMP可跳转）
+    // 栈指针SP：8位指针，管理0x0100-0x01FF栈内存（PHA压栈时SP自减）
+    // 状态寄存器P：8个标志位（如零标志Z=1时结果为零）
+
     // registers
     A: Register = 0,
 
@@ -112,6 +119,8 @@ pub const CPU = struct {
         return .{ .allocator = allocator, .bus = bus };
     }
 
+    /// 从总线上读取数据。地址不同会走到 mapper、ppu、controller 或者自己的寄存器。
+    /// 不是所有的地址都走 Mapper 映射
     /// Read a byte of data from `addr` in memory.
     pub inline fn memRead(self: *Self, addr: u16) u8 {
         return self.bus.read(addr);
@@ -757,6 +766,7 @@ pub const CPU = struct {
         }
     }
 
+    // 复位向量地址，也就是代码入口
     pub fn reset(self: *Self) void {
         const lo: u16 = self.memRead(0xFFFC);
         const hi: u16 = self.memRead(0xFFFD);
